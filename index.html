@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brey's Daily Affirmation 🐱</title>
+
+  <!--
+    Google Fonts: loads a friendly, rounded font called "Nunito" from the internet.
+    If you're offline it falls back to a system font — still looks great.
+  -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ── Reset & base ─────────────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: "Nunito", "Segoe UI", sans-serif;
+      overflow: hidden;
+      /* Deep space-purple gradient — goes from dark navy to midnight blue */
+      background: linear-gradient(160deg, #0f0c29 0%, #302b63 55%, #24243e 100%);
+      color: #fff;
+      padding: 1.5rem;
+    }
+
+    /* ── Floating paw-print particles in the background ───────────── */
+    .paw-particle {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0;
+      animation: rise linear forwards;
+      z-index: 0;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(0)   rotate(0deg);   opacity: 0; }
+      10%  { opacity: 0.07; }
+      90%  { opacity: 0.07; }
+      100% { transform: translateY(-105vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ── Main card container ──────────────────────────────────────── */
+    .card {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.8rem;
+      max-width: 680px;
+      width: 100%;
+    }
+
+    /* ── Page title ───────────────────────────────────────────────── */
+    .title {
+      font-size: clamp(1.6rem, 5vw, 2.6rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-align: center;
+      color: #e0aaff;
+      /* Soft purple glow behind the text */
+      text-shadow: 0 0 30px rgba(192, 132, 252, 0.6);
+    }
+
+    /* ── Speech bubble ────────────────────────────────────────────── */
+    .bubble {
+      position: relative;
+      width: 100%;
+      /* Glassmorphism: semi-transparent panel with blur behind it */
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(224, 170, 255, 0.25);
+      border-radius: 24px;
+      padding: 2rem 2.4rem;
+      text-align: center;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* The little triangle "tail" pointing downward toward the cat */
+    .bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 10px solid transparent;
+      border-top-color: rgba(224, 170, 255, 0.25);
+    }
+
+    /* The affirmation text itself — transitions opacity for the fade effect */
+    .affirmation {
+      font-size: clamp(1.15rem, 3.5vw, 1.55rem);
+      font-weight: 700;
+      line-height: 1.6;
+      color: #f0e6ff;
+      transition: opacity 0.35s ease;
+    }
+
+    /* ── Animated cat ─────────────────────────────────────────────── */
+    .cat-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* Continuous gentle float up and down */
+      animation: float 3.2s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-14px); }
+    }
+
+    .cat-emoji {
+      font-size: clamp(5rem, 15vw, 8rem);
+      display: block;
+      /* Gentle left-right sway — feels like the cat is breathing */
+      animation: sway 4s ease-in-out infinite;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.5));
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      line-height: 1;
+    }
+    @keyframes sway {
+      0%, 100% { transform: rotate(-4deg) scale(1); }
+      50%       { transform: rotate(4deg)  scale(1.03); }
+    }
+
+    /* Sparkles orbiting the cat */
+    .sparkle {
+      position: absolute;
+      font-size: 1.3rem;
+      animation: sparkle-pulse 2.5s ease-in-out infinite;
+    }
+    .sparkle:nth-child(1) { top: 5%;   left: -18%;  animation-delay: 0s; }
+    .sparkle:nth-child(2) { top: 25%;  right: -18%; animation-delay: 0.6s; }
+    .sparkle:nth-child(3) { bottom: 15%; left: -12%; animation-delay: 1.2s; }
+    .sparkle:nth-child(4) { bottom: 5%; right: -12%; animation-delay: 1.8s; }
+    @keyframes sparkle-pulse {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50%       { opacity: 1;    transform: scale(1.3); }
+    }
+
+    /* Class added briefly on button click to make the cat bounce */
+    @keyframes cat-bounce {
+      0%   { transform: scale(0.75) rotate(-8deg); opacity: 0.4; }
+      60%  { transform: scale(1.12) rotate(3deg);  opacity: 1; }
+      100% { transform: scale(1)    rotate(0deg);  opacity: 1; }
+    }
+    .bouncing {
+      animation: cat-bounce 0.45s ease-out forwards !important;
+    }
+
+    /* ── "Give me another" button ─────────────────────────────────── */
+    .btn {
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      color: #fff;
+      border: none;
+      padding: 0.9rem 2.6rem;
+      font-size: clamp(1rem, 3vw, 1.2rem);
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 9999px;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 22px rgba(124, 58, 237, 0.45);
+    }
+    .btn:hover  { transform: translateY(-3px) scale(1.05); box-shadow: 0 8px 32px rgba(124, 58, 237, 0.65); }
+    .btn:active { transform: translateY(0)    scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* ── Counter ──────────────────────────────────────────────────── */
+    .counter {
+      font-size: 0.9rem;
+      color: rgba(224, 170, 255, 0.55);
+      min-height: 1.2em;
+      transition: opacity 0.4s ease;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1 class="title">🐱 Brey's Daily Affirmation</h1>
+
+    <!-- Speech bubble — the cat's message lives here -->
+    <div class="bubble">
+      <p class="affirmation" id="affirmation">&nbsp;</p>
+    </div>
+
+    <!-- The animated cat illustration -->
+    <div class="cat-wrapper" id="cat-wrapper">
+      <span class="sparkle">✨</span>
+      <span class="sparkle">⭐</span>
+      <span class="sparkle">💫</span>
+      <span class="sparkle">🌟</span>
+      <span class="cat-emoji" id="cat">😸</span>
+    </div>
+
+    <button class="btn" id="btn" onclick="nextAffirmation()">🐾 Give me another</button>
+    <p class="counter" id="counter"></p>
+  </div>
+
+  <script>
+    // ── All 20 cat-themed affirmations ─────────────────────────────
+    const affirmations = [
+      "You're paw-sitively amazing — don't let anyone tell you otherwise! 🐾✨",
+      "You are fur-midable. Nothing can stop you today! 💪😸",
+      "Don't fur-get: you are deeply loved, exactly as you are! 💕🐱",
+      "You're the cat's meow, and the world is better with you in it! 🌍",
+      "You have purr-severance that would make any cat proud! 😻🏆",
+      "You are claw-some, inside and out — never doubt it for a second! 🦁💫",
+      "Meow-velous things are heading your way right now! 🌈🎁",
+      "Your warmth leaves paw prints on every heart you touch! 🐾💗",
+      "Nine lives? You don't need them — this one life of yours is extraordinary! ⭐🌟",
+      "You carry a paw-erful spirit that can handle absolutely anything! 🔥😺",
+      "Hiss-torically speaking, you have never failed to rise back up! 📜💪",
+      "You deserve every chin scratch and every good thing coming your way! 😸🎉",
+      "Stay paw-sitive — your best chapter is still being written! 📖✨",
+      "You're feline fine, and your confidence is contagious! 😎🐱",
+      "The world needs your special brand of meow-gic — don't hold it back! 🪄🌟",
+      "You are not just surviving — you are cat-apulting forward! 🚀",
+      "Your dreams are 100% paw-sible. Keep chasing them with all four paws! 🌙",
+      "You're the cat's pajamas: cozy, wonderful, and completely one of a kind! 🛋️💜",
+      "Every setback is just a cat nap before your next great leap! 😴💪",
+      "You bring so much purr-joy to everyone lucky enough to know you! 💛🐾",
+    ];
+
+    // Different cat emojis to cycle through — keeps things lively
+    const cats = ["😸", "😻", "😺", "🐱", "😽", "😸", "🙀", "😻", "😺"];
+
+    let lastIndex = -1;
+    let clickCount = 0;
+    let busy = false; // prevents double-clicking during transition
+
+    function nextAffirmation() {
+      if (busy) return;
+      busy = true;
+
+      const textEl   = document.getElementById("affirmation");
+      const catEl    = document.getElementById("cat");
+      const counterEl = document.getElementById("counter");
+      const btn      = document.getElementById("btn");
+
+      btn.disabled = true;
+
+      // Step 1: fade the text out
+      textEl.style.opacity = "0";
+
+      setTimeout(() => {
+        // Step 2: pick a new affirmation (never the same one twice in a row)
+        let idx;
+        do { idx = Math.floor(Math.random() * affirmations.length); }
+        while (idx === lastIndex);
+        lastIndex = idx;
+
+        // Step 3: swap text and cat emoji
+        textEl.textContent = affirmations[idx];
+        catEl.textContent  = cats[Math.floor(Math.random() * cats.length)];
+
+        // Step 4: trigger the bounce animation on the cat
+        catEl.classList.add("bouncing");
+        catEl.addEventListener("animationend", () => catEl.classList.remove("bouncing"), { once: true });
+
+        // Step 5: fade the new text in
+        textEl.style.opacity = "1";
+
+        // Step 6: update the little counter below the button
+        clickCount++;
+        if (clickCount > 1) {
+          counterEl.textContent = `🐾 ${clickCount} affirmations received!`;
+        }
+
+        btn.disabled = false;
+        busy = false;
+      }, 350); // wait for the fade-out to finish before swapping
+    }
+
+    // ── Floating paw-print particles ───────────────────────────────
+    // These drift up from the bottom in the background for ambiance.
+    function spawnPaw() {
+      const paw = document.createElement("div");
+      paw.className = "paw-particle";
+      paw.textContent = "🐾";
+      paw.style.left     = (Math.random() * 98) + "vw";
+      paw.style.bottom   = "-3rem";
+      paw.style.fontSize = (0.8 + Math.random() * 1.8) + "rem";
+      const dur = 10 + Math.random() * 12;
+      paw.style.animationDuration = dur + "s";
+      document.body.appendChild(paw);
+      // Remove from DOM once animation ends to keep things tidy
+      paw.addEventListener("animationend", () => paw.remove());
+    }
+    setInterval(spawnPaw, 1800);
+    spawnPaw(); // spawn one immediately so there's something visible right away
+
+    // ── Load the first affirmation when the page opens ─────────────
+    nextAffirmation();
+  </script>
+</body>
+</html>
